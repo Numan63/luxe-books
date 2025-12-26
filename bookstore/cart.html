@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | LuxeBooks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <!-- Navbar -->
+    <div id="navbar-container"></div>
+
+    <main class="max-w-5xl mx-auto px-4 py-10">
+        <h1 class="text-3xl font-bold mb-8 text-gray-900">Your Shopping Cart</h1>
+
+        <div class="grid md:grid-cols-3 gap-8 items-start">
+            
+            <!-- LEFT COLUMN: CART ITEMS -->
+            <div class="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 class="font-bold text-lg">Items</h2>
+                    <button onclick="window.clearCart()" class="text-red-500 text-sm hover:underline">Clear All</button>
+                </div>
+                
+                <div id="cart-list" class="p-6 space-y-6">
+                    <!-- Items go here -->
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: CHECKOUT FORM -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="font-bold text-lg mb-4">Order Summary</h2>
+                
+                <div class="flex justify-between items-center mb-6 text-xl font-bold text-gray-900">
+                    <span>Total</span>
+                    <span id="total-price">Rs. 0</span>
+                </div>
+
+                <form id="checkout-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
+                        <input type="text" id="name" required class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ali Khan">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Phone (WhatsApp)</label>
+                        <input type="tel" id="phone" required class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0300 1234567">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Delivery Address</label>
+                        <textarea id="address" required rows="2" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="House #, Street, City"></textarea>
+                    </div>
+
+                    <button type="submit" id="pay-btn" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                        Confirm Order (COD)
+                    </button>
+                    
+                    <p class="text-xs text-center text-gray-400 mt-2">Cash on Delivery Available</p>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <!-- LOGIC -->
+    <script type="module">
+        import { supabase } from './js/supabaseClient.js';
+        import { navbarHTML, footerHTML } from './js/components.js';
+
+        // 1. Inject UI
+        document.getElementById('navbar-container').innerHTML = navbarHTML;
+        document.getElementById('footer-container').innerHTML = footerHTML;
+
+        // 2. Load Cart
+        let cart = JSON.parse(localStorage.getItem('spck-cart')) || [];
+        
+        // Update Navbar Badge Logic
+        setTimeout(() => {
+            const d = document.getElementById('cart-count'); 
+            const m = document.getElementById('cart-count-mobile');
+            if(d) d.innerText = cart.length;
+            if(m) m.innerText = cart.length;
+        }, 50);
+
+        const listContainer = document.getElementById('cart-list');
+        const totalLabel = document.getElementById('total-price');
+
+        // 3. Render Items
+        function renderCart() {
+            if (cart.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-8 text-gray-400">Your cart is empty.<br><a href="index.html" class="text-indigo-600 underline">Go shopping</a></div>`;
+                document.getElementById('pay-btn').disabled = true;
+                document.getElementById('pay-btn').classList.add('opacity-50', 'cursor-not-allowed');
+                totalLabel.innerText = "Rs. 0";
+                return;
+            }
+
+            listContainer.innerHTML = cart.map((item, index) => `
+                <div class="flex gap-4 items-center">
+                    <img src="${item.image_url}" class="w-16 h-20 object-cover rounded-lg bg-gray-100">
+                    <div class="flex-1">
+                        <h3 class="font-bold text-gray-900 line-clamp-1">${item.title}</h3>
+                        <p class="text-sm text-gray-500">Rs. ${item.price}</p>
+                    </div>
+                    <button onclick="window.removeItem(${index})" class="text-red-500 hover:bg-red-50 p-2 rounded-full transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            // Calculate Total
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalLabel.innerText = "Rs. " + total.toLocaleString(); // Adds commas (e.g., 1,200)
+        }
+
+        renderCart();
+
+        // 4. Global Functions
+        window.removeItem = function(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('spck-cart', JSON.stringify(cart));
+            location.reload();
+        };
+
+        window.clearCart = function() {
+            if(confirm('Empty your cart?')) {
+                localStorage.removeItem('spck-cart');
+                location.reload();
+            }
+        };
+
+        // 5. Checkout Logic
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('pay-btn');
+            btn.innerHTML = "⏳ Placing Order...";
+            btn.disabled = true;
+
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const totalAmount = cart.reduce((sum, item) => sum + item.price, 0);
+
+            // Insert into Supabase
+            const { error } = await supabase.from('orders').insert({
+                customer_name: name,
+                customer_phone: phone,
+                address: address,
+                total_price: totalAmount,
+                cart_items: cart,
+                status: 'pending'
+            });
+
+            if (error) {
+                alert("❌ Order Failed: " + error.message);
+                btn.innerHTML = "Try Again";
+                btn.disabled = false;
+            } else {
+                // Success
+                localStorage.removeItem('spck-cart');
+                document.body.innerHTML = `
+                    <div class="min-h-screen flex flex-col items-center justify-center bg-green-50 p-6 text-center">
+                        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mb-6 shadow-sm">✓</div>
+                        <h1 class="text-3xl font-bold text-green-800 mb-2">Order Confirmed!</h1>
+                        <p class="text-gray-600 mb-8 max-w-sm">Thank you, <strong>${name}</strong>. We have received your order of <strong>Rs. ${totalAmount.toLocaleString()}</strong>. We will contact you at ${phone} shortly.</p>
+                        <a href="index.html" class="bg-green-600 text-white px-8 py-3 rounded-full font-bold hover:bg-green-700 transition shadow-lg shadow-green-200">Continue Shopping</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

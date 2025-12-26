@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeBooks | Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
+    </script>
+    <style>
+        /* Hide scrollbar for category list but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- NAVBAR -->
+    <div id="navbar-container"></div>
+
+    <!-- 1. HERO SECTION (Will hide when searching) -->
+    <header id="hero-section" class="relative bg-indigo-900 text-white py-16 px-6 text-center transition-all duration-300">
+        <h1 class="text-3xl md:text-5xl font-bold mb-3">Find Your Next Read</h1>
+        <p class="text-indigo-200 mb-6 text-sm md:text-base">Explore top-rated books in Pakistan.</p>
+        <button onclick="document.getElementById('main-grid').scrollIntoView({behavior: 'smooth'})" class="bg-white text-indigo-900 px-6 py-2 rounded-full font-bold text-sm hover:bg-indigo-50">Shop Now</button>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- 2. NEW COMPACT CATEGORIES (Horizontal Scroll) -->
+        <!-- Will hide when searching -->
+        <section id="category-section" class="mb-8 transition-all duration-300">
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                <!-- All Button -->
+                <a href="index.html" class="flex-shrink-0 bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-bold shadow-md whitespace-nowrap">
+                    🔥 All
+                </a>
+                <!-- Category Chips -->
+                <a href="category.html?type=Technology" class="flex-shrink-0 bg-white text-gray-700 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition shadow-sm whitespace-nowrap">
+                    💻 Technology
+                </a>
+                <a href="category.html?type=Fiction" class="flex-shrink-0 bg-white text-gray-700 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition shadow-sm whitespace-nowrap">
+                    ✨ Fiction
+                </a>
+                <a href="category.html?type=Business" class="flex-shrink-0 bg-white text-gray-700 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition shadow-sm whitespace-nowrap">
+                    📈 Business
+                </a>
+                <a href="category.html?type=Self-Help" class="flex-shrink-0 bg-white text-gray-700 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition shadow-sm whitespace-nowrap">
+                    🧠 Self Help
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. BOOK GRID (Featured / Search Results) -->
+        <section>
+            <div class="flex items-center gap-2 mb-4">
+                <div class="h-6 w-1 bg-indigo-600 rounded-full"></div>
+                <h2 id="section-title" class="text-xl font-bold text-gray-800">Trending Now</h2>
+            </div>
+            
+            <div id="main-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <p class="text-gray-500 text-sm">Loading...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>

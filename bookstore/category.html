@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection | LuxeBooks</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase Setup -->
+    <script type="importmap">
+    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <!-- Navbar Container -->
+    <div id="navbar-container"></div>
+
+    <!-- Page Header -->
+    <header class="bg-white shadow-sm py-10 px-6 text-center">
+        <h1 id="page-title" class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-2">Collection</h1>
+        <p class="text-gray-500 text-sm md:text-base">Handpicked selections just for you</p>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="max-w-6xl mx-auto px-4 py-10">
+        <div id="book-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <p class="col-span-full text-center text-gray-400 py-12">Loading library...</p>
+        </div>
+    </main>
+
+    <!-- Footer Container -->
+    <div id="footer-container"></div>
+
+    <!-- LOGIC -->
+    <script type="module">
+        import { supabase } from './js/supabaseClient.js';
+        import { navbarHTML, footerHTML } from './js/components.js';
+
+        // 1. INJECT NAVBAR & FOOTER
+        document.getElementById('navbar-container').innerHTML = navbarHTML;
+        document.getElementById('footer-container').innerHTML = footerHTML;
+
+        // 2. GET URL PARAMETER (e.g. ?type=Fiction)
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryType = urlParams.get('type');
+        
+        // Update Title dynamically
+        if (categoryType) {
+            document.getElementById('page-title').innerText = `${categoryType} Books`;
+            document.title = `${categoryType} | LuxeBooks`;
+        }
+
+        // --- GLOBAL CART LOGIC (Mini version for this page) ---
+        let cart = JSON.parse(localStorage.getItem('spck-cart')) || [];
+        
+        function updateCartBadge() {
+            const desk = document.getElementById('cart-count');
+            const mob = document.getElementById('cart-count-mobile');
+            if(desk) desk.innerText = cart.length;
+            if(mob) mob.innerText = cart.length;
+        }
+        // Run immediately after navbar injection
+        setTimeout(updateCartBadge, 50);
+
+        window.addToCart = function(id) {
+            const book = window.currentBooks.find(b => b.id === id);
+            if(book) {
+                cart.push(book);
+                localStorage.setItem('spck-cart', JSON.stringify(cart));
+                updateCartBadge();
+                alert(`✅ Added "${book.title}" to cart`);
+            }
+        };
+
+        // 3. FETCH DATA
+        async function loadCategory() {
+            const grid = document.getElementById('book-grid');
+            
+            let query = supabase.from('books').select('*');
+
+            // Filter if category exists
+            if (categoryType) {
+                query = query.eq('category', categoryType);
+            }
+
+            const { data: books, error } = await query;
+
+            if (error) {
+                grid.innerHTML = `<p class="col-span-full text-red-500 text-center">Error: ${error.message}</p>`;
+                return;
+            }
+
+            // Save for filtering/cart
+            window.currentBooks = books;
+
+            // RENDER FUNCTION
+            function render(list) {
+                if (!list || list.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-10">
+                        <p class="text-gray-500 text-lg">No books found.</p>
+                        <a href="index.html" class="text-indigo-600 font-bold mt-2 inline-block">View all books</a>
+                    </div>`;
+                    return;
+                }
+
+                grid.innerHTML = list.map(book => `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition duration-300 flex flex-col h-full group">
+                        <!-- Image -->
+                        <div class="relative h-64 bg-gray-200 overflow-hidden">
+                            <img src="${book.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="${book.title}">
+                            <span class="absolute top-2 right-2 bg-white/90 backdrop-blur text-xs font-bold px-2 py-1 rounded shadow">${book.category}</span>
+                        </div>
+                        
+                        <!-- Details -->
+                        <div class="p-5 flex flex-col flex-grow">
+                            <h3 class="font-bold text-gray-900 text-lg leading-tight mb-1 line-clamp-1">${book.title}</h3>
+                            <p class="text-sm text-gray-500 mb-4">${book.author}</p>
+                            
+                            <div class="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
+                                <span class="text-xl font-bold text-indigo-700">Rs. ${book.price}</span>
+                                <button onclick="window.addToCart('${book.id}')" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition shadow-sm active:scale-95">
+                                    + Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Initial Draw
+            render(books);
+
+            // 4. ATTACH SEARCH LISTENER (Since Navbar is now injected)
+            const searchInput = document.getElementById('search-input');
+            if(searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = books.filter(b => 
+                        b.title.toLowerCase().includes(term) || 
+                        b.author.toLowerCase().includes(term)
+                    );
+                    render(filtered);
+                });
+            }
+        }
+
+        loadCategory();
+    </script>
+</body>
+</html>
