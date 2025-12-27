@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Details | LuxeBooks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900">
+
+    <!-- HEADER CONTAINER (This makes your header show up) -->
+    <div id="navbar-container"></div>
+
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Breadcrumb / Back Button -->
+        <a href="index.html" class="inline-flex items-center text-sm font-bold text-gray-400 hover:text-indigo-600 mb-8 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            BACK TO SHOP
+        </a>
+
+        <!-- PRODUCT CONTENT -->
+        <div id="product-content" class="grid md:grid-cols-2 gap-12 items-start">
+            <!-- Skeleton Loader while data is fetching -->
+            <div class="animate-pulse bg-gray-200 h-[500px] rounded-3xl"></div>
+            <div class="space-y-6">
+                <div class="h-8 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/4 animate-pulse"></div>
+                <div class="h-24 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+        </div>
+    </main>
+<!-- REVIEWS SECTION -->
+<section class="max-w-6xl mx-auto px-6 py-16 border-t border-gray-100">
+    <div class="grid lg:grid-cols-12 gap-12">
+        
+        <!-- Left: Write a Review -->
+        <div class="lg:col-span-4 space-y-6">
+            <h3 class="text-xl font-black uppercase tracking-tighter">Customer Reviews</h3>
+            
+            <!-- Guest View: Shown if NOT logged in -->
+            <div id="review-auth-prompt" class="bg-gray-50 p-8 rounded-[32px] border border-dashed border-gray-200 text-center space-y-4">
+                <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest leading-relaxed">
+                    Only registered readers can share their thoughts.
+                </p>
+                <a href="login.html" class="inline-block bg-indigo-600 text-white px-8 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-indigo-700 transition">Login to Review</a>
+            </div>
+
+            <!-- Member View: Hidden by default, shown if logged in -->
+            <form id="review-form" class="hidden space-y-4 bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm">
+                <div class="flex gap-2 mb-2" id="star-rating">
+                    <button type="button" data-value="1" class="star text-2xl text-gray-200 transition">★</button>
+                    <button type="button" data-value="2" class="star text-2xl text-gray-200 transition">★</button>
+                    <button type="button" data-value="3" class="star text-2xl text-gray-200 transition">★</button>
+                    <button type="button" data-value="4" class="star text-2xl text-gray-200 transition">★</button>
+                    <button type="button" data-value="5" class="star text-2xl text-gray-200 transition">★</button>
+                </div>
+                <textarea id="review-comment" required placeholder="Write your review here..." class="w-full p-4 bg-gray-50 border border-transparent rounded-2xl text-sm outline-none focus:bg-white focus:border-indigo-600 transition h-32 resize-none"></textarea>
+                <button type="submit" id="submit-review-btn" class="w-full bg-gray-900 text-white py-4 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-indigo-600 transition shadow-lg shadow-gray-100">Post Review</button>
+            </form>
+        </div>
+
+        <!-- Right: Reviews List -->
+        <div class="lg:col-span-8">
+            <div id="reviews-list" class="space-y-10">
+                <!-- Reviews injected here -->
+                <p class="text-gray-300 font-bold uppercase text-[10px] tracking-widest">Loading archive...</p>
+            </div>
+        </div>
+    </div>
+</section>
+    <!-- FOOTER CONTAINER -->
+    <div id="footer-container"></div>
+
+    <!-- PAGE LOGIC -->
+    <script type="module" src="js/product.js"></script>
+</body>
+</html>

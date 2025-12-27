@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeBooks | Premium Bookstore Pakistan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-[#fcfcfd] font-sans text-gray-900">
+
+    <!-- 1. TOP PROMO BAR -->
+    <div class="bg-indigo-600 text-white py-2.5 text-center overflow-hidden border-b border-indigo-500 shadow-sm">
+        <div class="animate-pulse flex items-center justify-center gap-4">
+            <span class="text-[10px] font-black uppercase tracking-[0.3em]">🔥 50% OFF ON DELIVERY Sitewide</span>
+            <a href="offers.html" class="underline text-[10px] font-bold hover:text-indigo-200 transition">VIEW ALL DEALS</a>
+        </div>
+    </div>
+
+    <!-- 2. NAVBAR CONTAINER -->
+    <div id="navbar-container"></div>
+
+    <!-- 3. HERO SECTION (Hides on search) -->
+    <header id="hero-section" class="relative bg-indigo-900 text-white py-20 px-6 text-center transition-all duration-500">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tighter mb-4 uppercase italic">Find Your Next Adventure</h1>
+            <p class="text-indigo-200 mb-8 text-sm md:text-lg font-medium tracking-wide">Pakistan's premium collection of global bestsellers.</p>
+            <button onclick="document.getElementById('main-grid').scrollIntoView()" class="bg-white text-indigo-900 px-10 py-4 rounded-full font-black text-xs uppercase tracking-widest hover:bg-indigo-50 transition shadow-2xl">Shop Collection</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-10">
+        
+        <!-- 4. CATEGORY CHIPS (Hides on search) -->
+        <section id="category-section" class="mb-10 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Collections</span>
+            </div>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-4">
+                <a href="index.html" class="flex-shrink-0 bg-gray-900 text-white px-6 py-3 rounded-full text-xs font-black uppercase tracking-widest shadow-lg whitespace-nowrap">🔥 All</a>
+                <a href="category.html?type=Technology" class="flex-shrink-0 bg-white text-gray-700 border border-gray-100 px-6 py-3 rounded-full text-xs font-bold hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">💻 Technology</a>
+                <a href="category.html?type=Fiction" class="flex-shrink-0 bg-white text-gray-700 border border-gray-100 px-6 py-3 rounded-full text-xs font-bold hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">✨ Fiction</a>
+                <a href="category.html?type=Urdu Literature" class="flex-shrink-0 bg-white text-gray-700 border border-gray-100 px-6 py-3 rounded-full text-xs font-bold hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">🇵🇰 Urdu Literature</a>
+                <a href="category.html?type=Business" class="flex-shrink-0 bg-white text-gray-700 border border-gray-100 px-6 py-3 rounded-full text-xs font-bold hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">📈 Business</a>
+                <a href="category.html?type=Self-Help" class="flex-shrink-0 bg-white text-gray-700 border border-gray-100 px-6 py-3 rounded-full text-xs font-bold hover:bg-indigo-50 transition shadow-sm whitespace-nowrap">🧠 Self Help</a>
+            </div>
+        </section>
+
+        <!-- 5. MAIN CONTENT AREA -->
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="h-8 w-1.5 bg-indigo-600 rounded-full"></div>
+                <h2 id="section-title" class="text-2xl font-black text-gray-900 uppercase tracking-tighter">Trending Now</h2>
+            </div>
+            
+            <div id="main-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-8">
+                <!-- Skeleton Loader -->
+                <div class="col-span-full text-center py-20">
+                    <div class="animate-spin inline-block w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full mb-4"></div>
+                    <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest">Entering the Library...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="footer-container"></div>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

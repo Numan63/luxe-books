@@ -3,211 +3,256 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LuxeBooks | Admin Dashboard</title>
+    <title>LuxeAdmin | Master CMS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script type="importmap">
     { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
     </script>
+    <style>
+        :root { --primary: #6366f1; --bg: #f3f4f6; }
+        body { font-family: sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; color: #1f2937; }
+        
+        .navbar { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50; }
+        .logo { font-weight: bold; color: var(--primary); font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+        .logo-box { background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-weight: 900; }
+
+        .container { padding: 2rem 1rem; max-width: 1100px; margin: 0 auto; }
+        .tab-btn { padding: 1rem 0; font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; border-bottom: 2px solid transparent; transition: all 0.3s; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        /* Inventory Cards */
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #f3f4f6; }
+        .card-image { width: 100%; height: 240px; object-fit: cover; background: #eee; }
+        .card-body { padding: 1rem; }
+        .card-title { font-size: 0.9rem; font-weight: bold; margin: 0 0 0.2rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f9fafb; padding-top: 0.8rem; margin-top: 0.5rem; }
+        .card-price { font-weight: 900; color: var(--primary); font-size: 0.9rem; }
+        
+        /* Utility Buttons */
+        .action-btn { font-size: 0.65rem; font-weight: 900; text-transform: uppercase; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        .btn-confirm { background: #10b981; color: white; }
+        .btn-decline { background: #fee2e2; color: #ef4444; }
+        .btn-ship { background: var(--primary); color: white; }
+        
+        .status-badge { font-size: 0.6rem; font-weight: 900; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
 </head>
-<body class="bg-[#f8f9fa] font-sans text-gray-900">
+<body>
 
-    <!-- TOP HEADER -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                </div>
-                <h1 class="font-bold text-xl tracking-tight text-gray-800">Luxe<span class="text-indigo-600">Admin</span></h1>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="index.html" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition">View Shop</a>
-                <button onclick="supabase.auth.signOut().then(() => location.reload())" class="text-xs bg-gray-100 px-3 py-1.5 rounded-md hover:bg-gray-200 text-gray-600 font-semibold">Logout</button>
-            </div>
+    <nav class="navbar">
+        <div class="logo"><div class="logo-box">L</div> LuxeAdmin</div>
+        <div class="flex items-center gap-6">
+            <a href="index.html" class="text-[10px] font-black uppercase text-gray-400 hover:text-indigo-600 tracking-widest">Visit Store</a>
+            <button id="logout-btn" class="text-[10px] font-black uppercase bg-gray-100 px-4 py-2 rounded font-bold hover:bg-red-50 hover:text-red-600 transition">Logout</button>
         </div>
-    </header>
+    </nav>
 
-    <div class="max-w-7xl mx-auto px-4 py-8">
-        <!-- NAVIGATION TABS -->
-        <div class="flex border-b border-gray-200 mb-8 space-x-8">
-            <button onclick="switchTab('orders')" id="tab-orders" class="pb-4 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all">📦 Manage Orders</button>
-            <button onclick="switchTab('inventory')" id="tab-inventory" class="pb-4 text-sm font-bold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-all">📚 Manage Library</button>
+    <div class="container">
+        <!-- TABS -->
+        <div class="flex space-x-10 border-b border-gray-200 mb-10 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn active">📦 Manage Orders</button>
+            <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn">📚 Book Library</button>
+            <button onclick="switchTab('banners')" id="tab-banners" class="tab-btn">✨ Promo Banners</button>
         </div>
 
-        <!-- ==========================
-             TAB 1: ORDERS VIEW
-        =========================== -->
+        <!-- ==========================================
+             VIEW: ORDERS
+        =========================================== -->
         <section id="view-orders" class="space-y-6">
-            <!-- Stats -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Orders</p>
-                    <h3 id="stat-total" class="text-3xl font-black text-gray-800">0</h3>
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white p-6 rounded-xl border border-gray-100">
+                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Total Confirmed Revenue</p>
+                    <h3 id="stat-revenue" class="text-2xl font-black text-green-600">Rs. 0</h3>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-xs font-bold text-yellow-500 uppercase tracking-widest mb-1">Pending</p>
-                    <h3 id="stat-pending" class="text-3xl font-black text-gray-800">0</h3>
+                <div class="bg-white p-6 rounded-xl border border-gray-100">
+                    <p class="text-[9px] font-black text-yellow-500 uppercase tracking-widest mb-1">Pending Orders</p>
+                    <h3 id="stat-pending" class="text-2xl font-black text-gray-800">0</h3>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-xs font-bold text-green-500 uppercase tracking-widest mb-1">Total Revenue</p>
-                    <h3 id="stat-revenue" class="text-3xl font-black text-gray-800 text-green-600">Rs. 0</h3>
+                <div class="bg-white p-6 rounded-xl border border-gray-100">
+                    <p class="text-[9px] font-black text-indigo-500 uppercase tracking-widest mb-1">Total Sales Record</p>
+                    <h3 id="stat-total" class="text-2xl font-black text-gray-800">0</h3>
                 </div>
             </div>
 
-            <!-- Orders Table -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
-                    <h2 class="font-bold text-gray-700">Recent Customer Orders</h2>
-                </div>
-                <div id="orders-list" class="divide-y divide-gray-50">
-                    <p class="text-center py-10 text-gray-400">Fetching orders...</p>
-                </div>
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-xl border border-gray-100">
+                <button onclick="loadOrders('all')" class="px-4 py-2 text-[9px] font-black uppercase rounded bg-gray-900 text-white">All Orders</button>
+                <button onclick="loadOrders('pending')" class="px-4 py-2 text-[9px] font-black uppercase rounded text-orange-600 hover:bg-orange-50">Pending</button>
+                <button onclick="loadOrders('confirmed')" class="px-4 py-2 text-[9px] font-black uppercase rounded text-blue-600 hover:bg-blue-50">Confirmed</button>
+                <button onclick="loadOrders('shipped')" class="px-4 py-2 text-[9px] font-black uppercase rounded text-green-600 hover:bg-green-50">Shipped</button>
+                <button onclick="loadOrders('declined')" class="px-4 py-2 text-[9px] font-black uppercase rounded text-red-600 hover:bg-red-50">Declined</button>
+            </div>
+
+            <div id="orders-list" class="bg-white rounded-xl border border-gray-100 divide-y divide-gray-50 overflow-hidden shadow-sm">
+                <!-- Orders injected here -->
             </div>
         </section>
 
-        <!-- ==========================
-             TAB 2: INVENTORY VIEW
-        =========================== -->
-        <section id="view-inventory" class="hidden space-y-8">
-            
-            <!-- Add Book Card -->
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 max-w-2xl mx-auto">
-                <h2 class="text-2xl font-black text-gray-800 mb-6">Add New Product</h2>
+        <!-- ==========================================
+             VIEW: INVENTORY (Library)
+        =========================================== -->
+        <section id="view-inventory" class="hidden space-y-10">
+            <!-- Add Book Form -->
+            <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm max-w-2xl mx-auto">
+                <h2 class="text-xs font-black uppercase text-center mb-8 tracking-widest">Publish New Title</h2>
                 <form id="add-book-form" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <input type="text" id="new-title" placeholder="Book Title" required class="p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-indigo-500">
-                        <input type="text" id="new-author" placeholder="Author Name" required class="p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-indigo-500">
-                    </div>
+                    <input type="text" id="new-title" placeholder="Official Book Title" required class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none font-bold text-sm">
                     <div class="grid grid-cols-2 gap-4">
-                        <input type="number" id="new-price" placeholder="Price (PKR)" required class="p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-indigo-500">
-                        <select id="new-category" class="p-3 bg-gray-50 border-none rounded-xl">
-                            <option>Technology</option>
-                            <option>Fiction</option>
-                            <option>Business</option>
-                            <option>Self-Help</option>
+                        <input type="number" id="new-price" placeholder="Price (PKR)" required class="p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none font-black text-sm">
+                        <select id="new-category" class="p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none font-bold text-[10px] uppercase">
+                            <option>Technology</option><option>Fiction</option><option>Business</option><option>Urdu Literature</option><option>Self-Help</option><option>Mystery</option>
                         </select>
                     </div>
-                    <input type="url" id="new-image" placeholder="Image URL" required class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-indigo-500">
-                    <textarea id="new-desc" placeholder="Product Description..." class="w-full p-3 bg-gray-50 border-none rounded-xl h-24"></textarea>
-                    
-                    <div class="flex items-center justify-between pt-4">
-                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-500">
-                            <input type="checkbox" id="new-featured" class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"> Feature on Home?
-                        </label>
-                        <button type="submit" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition">Publish Product</button>
+                    <input type="url" id="new-image" placeholder="Cover Image URL (Direct Link)" required class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none text-sm">
+                    <div class="flex items-center gap-2 px-2">
+                        <input type="checkbox" id="new-featured" class="accent-indigo-600 w-4 h-4">
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Mark as Featured (Trending Now)</label>
                     </div>
+                    <button type="submit" class="w-full bg-gray-900 text-white py-4 rounded-lg font-black uppercase tracking-widest hover:bg-indigo-600 transition shadow-lg">Upload to Database</button>
                 </form>
             </div>
 
-            <!-- Inventory Grid -->
-            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div id="inventory-grid" class="book-grid">
                 <!-- Books injected here -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW: BANNERS
+        =========================================== -->
+        <section id="view-banners" class="hidden space-y-10">
+            <!-- Add Banner Form -->
+            <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm max-w-2xl mx-auto">
+                <h2 class="text-xs font-black uppercase text-center mb-8 tracking-widest">Create Promo Banner</h2>
+                <form id="add-banner-form" class="space-y-4">
+                    <input type="text" id="b-title" placeholder="Banner Title (e.g. Winter Sale)" required class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none font-bold text-sm">
+                    <input type="text" id="b-tag" placeholder="Tag (e.g. UP TO 50% OFF)" required class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none font-black text-xs">
+                    <input type="url" id="b-image" placeholder="Banner Image URL" required class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none text-sm">
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-4 rounded-lg font-black uppercase tracking-widest">Go Live</button>
+                </form>
+            </div>
+
+            <div id="banners-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Banners injected here -->
             </div>
         </section>
     </div>
 
-    <!-- SCRIPTS -->
     <script type="module">
         import { supabase } from './js/supabaseClient.js';
 
-        // --- SECURITY CHECK 🔒 ---
-        async function checkAdmin() {
+        // --- AUTH & SETUP ---
+        async function checkAuth() {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session || session.user.email !== "admin@luxebooks.com") {
                 window.location.href = "login.html";
             }
         }
-        checkAdmin();
+        checkAuth();
 
-        // --- TAB SWITCHER ---
-        window.switchTab = function(tab) {
-            const oView = document.getElementById('view-orders');
-            const iView = document.getElementById('view-inventory');
-            const oTab = document.getElementById('tab-orders');
-            const iTab = document.getElementById('tab-inventory');
-
-            if(tab === 'orders') {
-                oView.classList.remove('hidden'); iView.classList.add('hidden');
-                oTab.classList.add('border-indigo-600', 'text-indigo-600');
-                oTab.classList.remove('border-transparent', 'text-gray-400');
-                iTab.classList.remove('border-indigo-600', 'text-indigo-600');
-                iTab.classList.add('border-transparent', 'text-gray-400');
-                fetchOrders();
-            } else {
-                oView.classList.add('hidden'); iView.classList.remove('hidden');
-                iTab.classList.add('border-indigo-600', 'text-indigo-600');
-                iTab.classList.remove('border-transparent', 'text-gray-400');
-                oTab.classList.remove('border-indigo-600', 'text-indigo-600');
-                oTab.classList.add('border-transparent', 'text-gray-400');
-                fetchInventory();
-            }
+        window.switchTab = (tab) => {
+            ['orders', 'inventory', 'banners'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('active');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            if(tab === 'orders') loadOrders();
+            if(tab === 'inventory') fetchInventory();
+            if(tab === 'banners') fetchBanners();
         };
 
-        // --- ORDERS MANAGER ---
-        async function fetchOrders() {
+        // --- 📦 ORDERS LOGIC ---
+        window.loadOrders = async (filter = 'all') => {
             const list = document.getElementById('orders-list');
-            const { data: orders, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
-
-            if(error) return;
-
-            // Stats
-            const total = orders.length;
-            const pending = orders.filter(o => o.status === 'pending').length;
-            const revenue = orders.reduce((sum, o) => o.status === 'confirmed' ? sum + o.total_price : sum, 0);
+            let query = supabase.from('orders').select('*').order('created_at', { ascending: false });
+            if (filter !== 'all') query = query.eq('status', filter);
             
-            document.getElementById('stat-total').innerText = total;
-            document.getElementById('stat-pending').innerText = pending;
-            document.getElementById('stat-revenue').innerText = "Rs. " + revenue.toLocaleString();
+            const { data: orders } = await query;
 
-            list.innerHTML = orders.map(order => `
-                <div class="p-6 hover:bg-gray-50 transition flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            // Stats update
+            const totalRevenue = orders.reduce((sum, o) => (o.status === 'confirmed' || o.status === 'shipped') ? sum + o.total_price : sum, 0);
+            const pendingCount = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('stat-revenue').innerText = "Rs. " + totalRevenue.toLocaleString();
+            document.getElementById('stat-pending').innerText = pendingCount;
+            document.getElementById('stat-total').innerText = orders.length;
+
+            if(!orders.length) {
+                list.innerHTML = `<p class="p-20 text-center text-gray-400 font-bold uppercase text-[10px]">No orders found for this status.</p>`;
+                return;
+            }
+
+            list.innerHTML = orders.map(o => `
+                <div class="p-8 flex flex-col md:flex-row justify-between gap-6 hover:bg-gray-50 transition">
                     <div class="flex-1">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}">${order.status}</span>
-                            <span class="text-xs text-gray-400">${new Date(order.created_at).toLocaleDateString()}</span>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="status-badge ${getStatusClass(o.status)}">${o.status}</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest">${new Date(o.created_at).toLocaleString()}</span>
                         </div>
-                        <h4 class="font-bold text-gray-900">${order.customer_name}</h4>
-                        <p class="text-sm text-gray-500">${order.customer_phone} • ${order.address}</p>
+                        <h4 class="font-black text-gray-900 text-lg uppercase tracking-tighter">${o.customer_name}</h4>
+                        <p class="text-xs text-gray-500 font-medium">${o.customer_phone} • ${o.address}</p>
+                        <div class="flex gap-2 mt-4 flex-wrap">
+                            ${o.cart_items.map(i => `<span class="bg-gray-100 text-[8px] font-bold px-2 py-1 rounded text-gray-400 uppercase border border-gray-200">${i.title}</span>`).join('')}
+                        </div>
                     </div>
-                    <div class="flex items-center gap-4 w-full md:w-auto">
-                        <div class="text-right hidden sm:block">
-                            <p class="text-xs text-gray-400 font-bold uppercase">Amount</p>
-                            <p class="font-bold text-indigo-600">Rs. ${order.total_price.toLocaleString()}</p>
+                    <div class="flex flex-col md:items-end justify-between min-w-[150px]">
+                        <div class="md:text-right">
+                            <p class="text-[8px] text-gray-400 font-black uppercase tracking-widest mb-1">Total Payable</p>
+                            <p class="font-black text-indigo-600 text-xl">Rs. ${o.total_price.toLocaleString()}</p>
                         </div>
-                        <div class="flex gap-2 w-full md:w-auto">
-                            ${order.status === 'pending' ? `
-                                <button onclick="window.updateOrder('${order.id}', 'confirmed')" class="flex-1 bg-green-600 text-white text-xs font-bold px-4 py-2 rounded-lg">Confirm</button>
-                                <a href="https://wa.me/${order.customer_phone}" target="_blank" class="p-2 bg-green-100 text-green-600 rounded-lg">💬</a>
-                            ` : `<span class="text-xs font-bold text-gray-300">Complete</span>`}
+                        <div class="flex gap-2 mt-6">
+                            ${o.status === 'pending' ? `
+                                <button onclick="updateStatus('${o.id}', 'confirmed')" class="action-btn btn-confirm">Verify</button>
+                                <button onclick="updateStatus('${o.id}', 'declined')" class="action-btn btn-decline">Decline</button>
+                            ` : ''}
+                            ${o.status === 'confirmed' ? `
+                                <button onclick="updateStatus('${o.id}', 'shipped')" class="action-btn btn-ship">Ship Now</button>
+                            ` : ''}
+                            <a href="https://wa.me/${o.customer_phone}?text=Hi ${o.customer_name}, I am confirming your LuxeBooks order for Rs. ${o.total_price}." target="_blank" class="p-3 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition">💬</a>
                         </div>
                     </div>
                 </div>
             `).join('');
-        }
-
-        window.updateOrder = async (id, status) => {
-            await supabase.from('orders').update({ status }).eq('id', id);
-            fetchOrders();
         };
 
-        // --- INVENTORY MANAGER ---
+        function getStatusClass(s) {
+            if(s === 'pending') return 'bg-orange-100 text-orange-600';
+            if(s === 'confirmed') return 'bg-blue-100 text-blue-600';
+            if(s === 'shipped') return 'bg-green-100 text-green-600';
+            return 'bg-red-100 text-red-600';
+        }
+
+        window.updateStatus = async (id, status) => {
+            if(!confirm(`Move order to ${status.toUpperCase()}?`)) return;
+            await supabase.from('orders').update({ status }).eq('id', id);
+            loadOrders();
+        };
+
+        // --- 📚 INVENTORY LOGIC ---
         async function fetchInventory() {
             const grid = document.getElementById('inventory-grid');
-            const { data: books, error } = await supabase.from('books').select('*').order('created_at', { ascending: false });
+            const { data: books } = await supabase.from('books').select('*').order('created_at', { ascending: false });
 
-            if(error) return;
-
-            grid.innerHTML = books.map(book => `
-                <div class="bg-white p-4 rounded-2xl border border-gray-100 flex gap-4 items-center">
-                    <img src="${book.image_url}" class="w-16 h-20 object-cover rounded-lg">
-                    <div class="flex-1 min-w-0">
-                        <h4 class="font-bold text-gray-900 truncate">${book.title}</h4>
-                        <p class="text-xs text-gray-400 uppercase font-black tracking-widest">${book.category}</p>
-                        <p class="text-sm font-bold text-indigo-600 mt-1">Rs. ${book.price}</p>
-                    </div>
-                    <div class="flex flex-col gap-2">
-                        <button onclick="window.editPrice('${book.id}', ${book.price})" class="p-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-600 hover:text-white transition">✏️</button>
-                        <button onclick="window.deleteBook('${book.id}')" class="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition">🗑️</button>
+            grid.innerHTML = books.map(b => `
+                <div class="card">
+                    <img src="${b.image_url}" class="card-image" onerror="this.src='https://placehold.co/400x600?text=No+Cover'">
+                    <div class="card-body">
+                        <h4 class="card-title">${b.title}</h4>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-[8px] font-black uppercase text-gray-400 tracking-widest">${b.Category}</span>
+                            ${b.is_featured ? '<span class="text-[8px] bg-indigo-50 text-indigo-600 font-bold px-2 py-0.5 rounded">Featured</span>' : ''}
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-price">Rs. ${b.price}</span>
+                            <div class="flex gap-2">
+                                <button onclick="editPrice('${b.id}', ${b.price})" class="text-[14px] hover:scale-110 transition">✏️</button>
+                                <button onclick="deleteBook('${b.id}')" class="text-[14px] hover:scale-110 transition">🗑️</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `).join('');
@@ -215,30 +260,88 @@
 
         document.getElementById('add-book-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerText = "Processing...";
+            
             const book = {
                 title: document.getElementById('new-title').value,
-                author: document.getElementById('new-author').value,
                 price: parseFloat(document.getElementById('new-price').value),
-                category: document.getElementById('new-category').value,
+                Category: document.getElementById('new-category').value,
                 image_url: document.getElementById('new-image').value,
-                description: document.getElementById('new-desc').value,
                 is_featured: document.getElementById('new-featured').checked
             };
-            const { error } = await supabase.from('books').insert(book);
-            if(!error) { e.target.reset(); fetchInventory(); }
+            
+            await supabase.from('books').insert(book);
+            e.target.reset(); fetchInventory();
+            btn.innerText = "Upload to Database";
         });
 
         window.editPrice = async (id, old) => {
-            const p = prompt("New Price (PKR):", old);
-            if(p) { await supabase.from('books').update({ price: p }).eq('id', id); fetchInventory(); }
+            const p = prompt("New Price for Title:", old);
+            if(p && p != old) {
+                await supabase.from('books').update({ price: p }).eq('id', id);
+                fetchInventory();
+            }
         };
 
         window.deleteBook = async (id) => {
-            if(confirm("Delete book?")) { await supabase.from('books').delete().eq('id', id); fetchInventory(); }
+            if(confirm("Permanently delete this book?")) {
+                await supabase.from('books').delete().eq('id', id);
+                fetchInventory();
+            }
         };
 
-        // Start
-        fetchOrders();
+        // --- ✨ BANNERS LOGIC ---
+        async function fetchBanners() {
+            const list = document.getElementById('banners-list');
+            const { data: banners } = await supabase.from('banners').select('*').order('created_at', { ascending: false });
+            
+            if(!banners.length) {
+                list.innerHTML = `<p class="col-span-full text-center py-10 text-gray-300 font-black uppercase text-[10px]">No active banners</p>`;
+                return;
+            }
+
+            list.innerHTML = banners.map(b => `
+                <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg group">
+                    <img src="${b.image_url}" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/50 p-6 flex flex-col justify-end">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <span class="bg-indigo-600 text-white px-3 py-1 rounded text-[8px] font-black uppercase tracking-widest mb-2 inline-block">${b.discount_tag}</span>
+                                <h4 class="text-white font-black uppercase text-xl tracking-tight">${b.title}</h4>
+                            </div>
+                            <button onclick="deleteBanner('${b.id}')" class="bg-white/10 backdrop-blur-md text-white p-3 rounded-xl hover:bg-red-500 transition">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('add-banner-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const banner = {
+                title: document.getElementById('b-title').value,
+                discount_tag: document.getElementById('b-tag').value,
+                image_url: document.getElementById('b-image').value
+            };
+            await supabase.from('banners').insert(banner);
+            e.target.reset(); fetchBanners();
+        });
+
+        window.deleteBanner = async (id) => {
+            if(confirm("Remove this promo?")) {
+                await supabase.from('banners').delete().eq('id', id);
+                fetchBanners();
+            }
+        };
+
+        // Startup
+        loadOrders();
+        
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabase.auth.signOut();
+            window.location.href = "login.html";
+        });
     </script>
 </body>
 </html>
